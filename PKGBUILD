@@ -1,18 +1,19 @@
 _pkgname=libwebp
 pkgname=ppc-${_pkgname}
 pkgver=1.6.0
-pkgrel=2
+pkgrel=3
 pkgdesc='A library to encode and decode images in WebP format.'
 arch=('any')
 url='https://chromium.googlesource.com/webm/libwebp/'
 license=('BSD')
-options=(!strip libtool staticlibs)
+options=(!buildflags !strip libtool staticlibs)
+depends=('devkitPPC')
 makedepends=('dkp-toolchain-vars')
-source=("https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$pkgver.tar.gz")
 groups=('ppc-portlibs')
+source=("https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$pkgver.tar.gz")
 
 build() {
-  cd ${srcdir}/${_pkgname}-$pkgver
+  cd "${srcdir}/${_pkgname}-${pkgver}"
 
   source "${DEVKITPRO}/ppcvars.sh"
 
@@ -21,6 +22,7 @@ build() {
     --host=powerpc-eabi \
     --disable-shared \
     --enable-static \
+    --disable-silent-rules \
     --enable-libwebpdecoder \
     --enable-libwebpdemux \
     --enable-libwebpmux
@@ -29,12 +31,13 @@ build() {
 }
 
 package() {
-  cd ${_pkgname}-$pkgver
+  cd "${srcdir}/${_pkgname}-${pkgver}"
 
-  make DESTDIR="${pkgdir}" install
-  install -Dm 644 COPYING -t "${pkgdir}${PORTLIBS_PREFIX}/licenses/${pkgname}"
+  make install DESTDIR="${pkgdir}"
 
-  # FIX: libwebp builds a bunch of programs useless for cross compilation.
+  install -Dm 644 COPYING -t "${pkgdir}/${PORTLIBS_PREFIX}/licenses/${pkgname}"
+
+  # Remove example programs and manual.
   rm -rfv "${pkgdir}/${PORTLIBS_PREFIX}/bin"
   rm -rfv "${pkgdir}/${PORTLIBS_PREFIX}/share"
 }
